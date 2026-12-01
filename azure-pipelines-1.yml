@@ -1,6 +1,10 @@
 trigger:
 - main
 
+variables:
+  BuildConfiguration: Release
+  BuildParameters.RestoreBuildProjects: '**/*.sln'
+
 stages:
 - stage: BuildAndPublish
   displayName: Build and publish
