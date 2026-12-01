@@ -1,0 +1,44 @@
+trigger:
+- main
+
+stages:
+- stage: BuildAndPublish
+  displayName: Build and publish
+  jobs:
+  - job: BuildAndPublish
+    displayName: Build and publish job
+    pool:
+      vmImage: windows-latest
+    steps:
+    - checkout: self
+      fetchDepth: 1
+
+    - task: DotNetCoreCLI@2
+      displayName: Restore
+      inputs:
+        command: restore
+        projects: $(BuildParameters.RestoreBuildProjects)
+
+    - task: DotNetCoreCLI@2
+      displayName: Build
+      inputs:
+        command: build
+        projects: $(BuildParameters.RestoreBuildProjects)
+        arguments: --configuration $(BuildConfiguration) --no-restore
+
+    - task: DotNetCoreCLI@2
+      displayName: Publish
+      inputs:
+        command: publish
+        publishWebProjects: true
+        projects: $(BuildParameters.RestoreBuildProjects)
+        arguments: --configuration $(BuildConfiguration) --no-restore --output $(Build.ArtifactStagingDirectory)
+        zipAfterPublish: true
+
+    - task: PublishBuildArtifacts@1
+      displayName: Publish artifact
+      condition: succeeded()
+      inputs:
+        PathtoPublish: $(Build.ArtifactStagingDirectory)
+        ArtifactName: drop
+        ArtifactType: Container
